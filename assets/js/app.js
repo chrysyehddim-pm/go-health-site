@@ -23,6 +23,28 @@ function findSection(content, id) {
   return (content.sections || []).find(section => section.section_id === id && section.enabled !== false && section.status !== 'hidden');
 }
 
+function sectionIsVisible(content, id) {
+  return Boolean(findSection(content, id));
+}
+
+function visibleItems(items = [], extraFilter = () => true) {
+  return (items || [])
+    .filter(item => item.enabled !== false && item.status !== 'hidden')
+    .filter(extraFilter);
+}
+
+function setElementVisible(selector, visible) {
+  const el = document.querySelector(selector);
+  if (el) el.hidden = !visible;
+}
+
+function setNavVisible(hash, visible) {
+  document.querySelectorAll(`.nav-links a[href="${hash}"], .mobile-menu a[href="${hash}"]`)
+    .forEach(link => {
+      link.hidden = !visible;
+    });
+}
+
 function escapeHtml(value = '') {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -111,8 +133,7 @@ function renderFeatures(content) {
   const grid = document.querySelector('#featureGrid');
   if (!grid) return;
   const icons = { brain_game: '🧠', daily_task: '✅', family_companion: '💛', health_content: '📖' };
-  grid.innerHTML = (content.features || [])
-    .filter(item => item.enabled !== false && item.status !== 'hidden')
+  grid.innerHTML = visibleItems(content.features)
     .map(item => `
       <article class="feature-card">
         <div class="feature-icon" aria-hidden="true">${icons[item.feature_id] || '🌿'}</div>
@@ -126,8 +147,7 @@ function renderFeatures(content) {
 function renderRewards(content) {
   const grid = document.querySelector('#rewardGrid');
   if (!grid) return;
-  const rewards = (content.rewards || [])
-    .filter(item => item.enabled !== false && item.status !== 'hidden')
+  const rewards = visibleItems(content.rewards)
     .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
   grid.innerHTML = rewards.map(item => `
     <article class="reward-card reward-${escapeHtml(item.reward_id || 'item')}">
@@ -149,12 +169,10 @@ function renderCampaignTrilogy(content) {
   const grid = document.querySelector('#campaignTrilogyGrid');
   if (!grid) return;
   const icons = ['💬', '✉️', '🌿'];
-  const steps = (content.campaign_steps && content.campaign_steps.length ? content.campaign_steps : [])
-    .filter(item => item.enabled !== false && item.status !== 'hidden')
+  const steps = visibleItems(content.campaign_steps && content.campaign_steps.length ? content.campaign_steps : [])
     .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
-  const fallbackSteps = (content.events || [])
-    .filter(item => item.enabled !== false && item.status !== 'hidden')
+  const fallbackSteps = visibleItems(content.events)
     .slice(0, 3)
     .map((item, index) => ({
       step_label: ordinalLabel(index),
@@ -184,8 +202,7 @@ function renderCampaignTrilogy(content) {
 function renderKols(content) {
   const grid = document.querySelector('#kolGrid');
   if (!grid) return;
-  const items = (content.kol_profiles || [])
-    .filter(item => item.enabled !== false && item.status !== 'hidden')
+  const items = visibleItems(content.kol_profiles)
     .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
   grid.innerHTML = items.map(item => `
     <article class="kol-guide-card">
@@ -203,8 +220,7 @@ function renderKols(content) {
 function renderEvents(content) {
   const grid = document.querySelector('#eventGrid');
   if (!grid) return;
-  grid.innerHTML = (content.events || [])
-    .filter(item => item.enabled !== false && item.status !== 'hidden' && item.event_type !== 'social')
+  grid.innerHTML = visibleItems(content.events, item => item.event_type !== 'social')
     .map(item => {
       const hasCta = item.cta_text && !isEmptyUrl(item.cta_url);
       const address = item.address || '';
@@ -232,8 +248,7 @@ function renderEvents(content) {
 function renderNotices(content) {
   const list = document.querySelector('#noticeList');
   if (!list) return;
-  list.innerHTML = (content.notices || [])
-    .filter(item => item.status !== 'hidden')
+  list.innerHTML = visibleItems(content.notices)
     .sort((a, b) => (a.display_order || 0) - (b.display_order || 0))
     .map((item, index) => `
       <details class="notice-item" ${index === 0 ? 'open' : ''}>
@@ -253,6 +268,28 @@ function renderFooter(content) {
   renderSectionText(content, 'footer');
   const footerCta = document.querySelector('footer [data-field="cta"]');
   if (footerCta) footerCta.href = content.global?.customerServiceUrl || footerCta.href;
+}
+
+function syncContentVisibility(content) {
+  const featuresVisible = sectionIsVisible(content, 'features') && visibleItems(content.features).length > 0;
+  const campaignVisible = sectionIsVisible(content, 'social_campaign');
+  const campaignProgramVisible = campaignVisible && visibleItems(content.campaign_steps).length > 0;
+  const kolsVisible = campaignVisible && visibleItems(content.kol_profiles).length > 0;
+  const eventsVisible = sectionIsVisible(content, 'offline_event') && visibleItems(content.events, item => item.event_type !== 'social').length > 0;
+  const noticeVisible = sectionIsVisible(content, 'notice') && visibleItems(content.notices).length > 0;
+
+  setElementVisible('#features', featuresVisible);
+  setElementVisible('#campaign', campaignVisible);
+  setElementVisible('.campaign-trilogy-block', campaignProgramVisible);
+  setElementVisible('#kolGuides', kolsVisible);
+  setElementVisible('#events', eventsVisible);
+  setElementVisible('#notice', noticeVisible);
+
+  setNavVisible('#features', featuresVisible);
+  setNavVisible('#campaign', campaignVisible);
+  setNavVisible('#kolGuides', kolsVisible);
+  setNavVisible('#events', eventsVisible);
+  setNavVisible('#notice', noticeVisible);
 }
 
 function setupMotionEffects() {
@@ -280,6 +317,7 @@ function setupMotionEffects() {
 }
 
 function renderAll(content) {
+  syncContentVisibility(content);
   ['product_intro', 'features', 'social_campaign', 'offline_event', 'notice', 'footer'].forEach(id => renderSectionText(content, id));
   renderHero(content);
   renderFeatures(content);
