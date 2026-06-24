@@ -1,4 +1,5 @@
-const CONTENT_URL = './content.json?v=20260610v8_7';
+const PUBLISHED_CONTENT_URL = 'https://script.google.com/macros/s/AKfycbzqmhPyKiuj9AOGgR5x2MfVY3N81Rndd4aVejECZgdH0l9G2MMSn5zphEMOvwOn6q3v4A/exec';
+const LOCAL_CONTENT_URL = './content.json?v=20260623cms1';
 
 const fallbackContent = {
   global: {
@@ -18,6 +19,81 @@ const fallbackContent = {
   campaign_steps: [],
   kol_profiles: []
 };
+
+function resolveImagePath(value, subfolder = '') {
+  const path = String(value || '').trim();
+  if (!path || /^(?:https?:|data:|\/|assets\/)/i.test(path)) return path;
+  return `assets/images/${subfolder}${path}`;
+}
+
+function normalizePublishedContent(content = {}) {
+  return {
+    ...content,
+    sections: (content.sections || []).map(item => ({
+      ...item,
+      desktop_image: resolveImagePath(item.desktop_image),
+      mobile_image: resolveImagePath(item.mobile_image)
+    })),
+    features: (content.features || []).map(item => ({
+      ...item,
+      icon: resolveImagePath(item.icon, 'icons/')
+    })),
+    events: (content.events || []).map(item => ({
+      ...item,
+      event_type: item.event_type === '社群活動'
+        ? 'social'
+        : (item.event_type === '實體活動' ? 'offline' : item.event_type)
+    })),
+    campaign_steps: (content.campaign_steps || []).map(item => ({
+      ...item,
+      description: item.description || item.body || '',
+      meta: item.meta || item.subtitle || '',
+      icon: resolveImagePath(item.icon, 'campaign/')
+    })),
+    kol_profiles: (content.kol_profiles || []).map(item => ({
+      ...item,
+      link_text: item.link_text || item.cta_text || '',
+      link_url: item.link_url || item.cta_url || '',
+      image: resolveImagePath(item.image)
+    }))
+  };
+}
+
+function mergePublishedContent(localContent, publishedEnvelope) {
+  const local = localContent || fallbackContent;
+  const published = normalizePublishedContent(publishedEnvelope.content || {});
+  const settings = published.meta || {};
+
+  return {
+    ...local,
+    ...published,
+    meta: {
+      ...(local.meta || {}),
+      ...settings,
+      cmsVersion: publishedEnvelope.version || '',
+      publishedAt: publishedEnvelope.publishedAt || ''
+    },
+    global: {
+      ...(local.global || fallbackContent.global),
+      goHealthUrl: settings.service_url || local.global?.goHealthUrl || fallbackContent.global.goHealthUrl,
+      customerServiceUrl: settings.customer_service_url || local.global?.customerServiceUrl || fallbackContent.global.customerServiceUrl,
+      logos: local.global?.logos || fallbackContent.global.logos
+    },
+    rewards: Array.isArray(published.rewards) ? published.rewards : (local.rewards || [])
+  };
+}
+
+async function fetchJson(url, timeoutMs) {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+    if (!response.ok) throw new Error(`Cannot load ${url}: ${response.status}`);
+    return await response.json();
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
 
 function findSection(content, id) {
   return (content.sections || []).find(section => section.section_id === id && section.enabled !== false && section.status !== 'hidden');
@@ -362,15 +438,31 @@ function setupNavControls() {
 }
 
 async function init() {
-  try {
-    const res = await fetch(CONTENT_URL, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`Cannot load content.json: ${res.status}`);
-    const content = await res.json();
-    renderAll(content);
-  } catch (error) {
-    console.warn(error);
-    renderAll(fallbackContent);
+  const [localResult, publishedResult] = await Promise.allSettled([
+    fetchJson(LOCAL_CONTENT_URL, 5000),
+    fetchJson(PUBLISHED_CONTENT_URL, 8000)
+  ]);
+
+  const localContent = localResult.status === 'fulfilled' ? localResult.value : fallbackContent;
+  if (localResult.status === 'rejected') console.warn('Local CMS fallback unavailable.', localResult.reason);
+
+  if (
+    publishedResult.status === 'fulfilled' &&
+    publishedResult.value?.ok === true &&
+    publishedResult.value.content
+  ) {
+    document.documentElement.dataset.contentSource = `published:${publishedResult.value.version || 'unknown'}`;
+    renderAll(mergePublishedContent(localContent, publishedResult.value));
+    return;
   }
+
+  if (publishedResult.status === 'rejected') {
+    console.warn('Published CMS API unavailable; using local content.', publishedResult.reason);
+  } else {
+    console.warn('Published CMS API has no usable version; using local content.', publishedResult.value);
+  }
+  document.documentElement.dataset.contentSource = 'local';
+  renderAll(localContent);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
