@@ -8,20 +8,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20260612v8_12" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20260706heroicons1" />
 </head>
 <body>
   <header class="site-header" aria-label="GO HEALTH 網站導覽">
     <a class="brand" href="#top" aria-label="回到頁首">
-      <span class="brand-mark">GO</span>
-      <span class="brand-text">GO HEALTH</span>
+      <img class="brand-logo" src="assets/images/logo-gohealth.png" alt="GO HEALTH">
     </a>
     <nav class="nav-links" aria-label="主要導覽">
       <a href="#product_intro">服務介紹</a>
       <a href="#features">服務亮點</a>
+      <a href="#getting_started">開啟服務</a>
       <a href="#campaign">世代記憶交換</a>
       <a href="#kolGuides">記憶分享引路人</a>
       <a href="#events">場次資訊</a>
+      <a href="#rewards">活動好禮</a>
       <a href="#notice">注意事項</a>
     </nav>
     <button class="mobile-menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="mobileMenu">
@@ -30,9 +31,11 @@
     <div class="mobile-menu" id="mobileMenu" hidden>
       <a href="#product_intro">GO HEALTH 是什麼</a>
       <a href="#features">服務亮點</a>
+      <a href="#getting_started">開啟服務</a>
       <a href="#campaign">世代記憶交換計畫</a>
       <a href="#kolGuides">記憶分享引路人</a>
       <a href="#events">活動場次資訊</a>
+      <a href="#rewards">活動好禮</a>
       <a href="#notice">注意事項</a>
     </div>
   </header>
@@ -45,7 +48,6 @@
       </picture>
       <div class="hero-overlay" aria-hidden="true"></div>
       <div class="hero-content" data-section="hero">
-        <div class="hero-brand">GO HEALTH</div>
         <p class="hero-kicker" data-field="subtitle">快樂陪伴，健康同行</p>
         <h1 data-field="title">每天 3 分鐘，和家人一起動動腦</h1>
         <p class="hero-copy" data-field="body">透過腦健康小遊戲、日常健康任務與家庭陪伴，和家人一起把健康變成每天的小習慣。</p>
@@ -93,6 +95,37 @@
       </div>
     </section>
 
+    <section class="section getting-started-section" id="getting_started">
+      <div class="section-inner">
+        <div class="section-heading" data-section="getting_started">
+          <p class="section-eyebrow">GET STARTED</p>
+          <h2 data-field="title">開啟您的 GO HEALTH 服務</h2>
+          <p data-field="subtitle">一開、一點、一啟動</p>
+          <p data-field="body">打開 HAPPY GO APP 或掃描 QR Code，依照畫面指引點選 GO HEALTH 服務圖示並同意服務權益，立即陪您開啟健康生活。</p>
+        </div>
+        <div class="getting-started-grid" aria-label="開啟 GO HEALTH 服務步驟">
+          <article class="getting-step-card">
+            <span>1</span>
+            <h3>下載/開啟 HAPPY GO APP</h3>
+            <p>打開 HAPPY GO APP，或使用電腦版 QR Code 以手機開啟服務入口。</p>
+          </article>
+          <article class="getting-step-card">
+            <span>2</span>
+            <h3>點選 GO HEALTH 服務圖示</h3>
+            <p>在 APP 中點選 GO HEALTH 服務圖示，進入健康互動服務。</p>
+          </article>
+          <article class="getting-step-card">
+            <span>3</span>
+            <h3>同意服務權益</h3>
+            <p>依照畫面指引同意服務權益，啟動個人化健康體驗。</p>
+          </article>
+        </div>
+        <div class="getting-started-action" data-section="getting_started">
+          <a class="btn btn-primary" data-field="cta" href="https://www.hgs.tw/fp/?t=00MF">立即體驗 GO HEALTH</a>
+        </div>
+      </div>
+    </section>
+
     <section class="section campaign-section campaign-master-section" id="campaign">
       <div class="section-inner campaign-inner">
         <div class="campaign-master-heading" data-section="social_campaign">
@@ -126,8 +159,6 @@
           </div>
         </div>
 
-        <div class="reward-grid" id="rewardGrid" aria-label="活動好禮"></div>
-
         <div class="campaign-trilogy-block">
           <div class="campaign-trilogy-heading">
             <p class="section-eyebrow">CAMPAIGN PROGRAM</p>
@@ -157,6 +188,26 @@
         </div>
         <p class="event-section-copy" data-section="offline_event" data-field="body">世代記憶交換計畫將延伸至實體場域，讓長輩的快樂記憶在現場被寫下、寄出與分享。</p>
         <div class="event-grid" id="eventGrid"></div>
+        <div class="health-talks-block" id="healthTalks" hidden>
+          <div class="health-talks-heading">
+            <p class="section-eyebrow">HEALTH TALKS</p>
+            <h3>腦健康講座</h3>
+            <p>7/13、7/14 於亞東醫院一樓大廳舉辦，邀請醫師分享失智症預防、血管健康、新藥趨勢與睡眠腦保健等主題。</p>
+          </div>
+          <div class="health-talks-grid" id="healthTalksGrid" aria-label="腦健康講座場次"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section rewards-section" id="rewards">
+      <div class="section-inner">
+        <div class="section-heading" data-section="rewards">
+          <p class="section-eyebrow">EVENT REWARDS</p>
+          <h2 data-field="title">活動好禮</h2>
+          <p data-field="subtitle">參與活動，把健康陪伴帶回家</p>
+          <p data-field="body">參與世代記憶交換計畫與加入 GO HEALTH，把健康陪伴帶回日常，也有機會獲得活動好禮。</p>
+        </div>
+        <div class="reward-grid" id="rewardGrid" aria-label="活動好禮"></div>
       </div>
     </section>
 
@@ -182,6 +233,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/app.js?v=20260612v8_12"></script>
+  <script src="assets/js/app.js?v=20260706heroicons1"></script>
 </body>
 </html>

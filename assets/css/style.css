@@ -43,6 +43,7 @@ img{max-width:100%;display:block}
   border-bottom:1px solid rgba(120,200,160,.22);
 }
 .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.02em}
+.brand-logo{display:block;width:auto;height:42px;object-fit:contain}
 .brand-mark{
   width:36px;
   height:36px;
@@ -534,6 +535,109 @@ img{max-width:100%;display:block}
 .event-map-link{color:var(--green-dark);font-weight:900;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;}
 .events-section .partner-strip{display:none!important;}
 @media (max-width:767px){.reward-coin-stack{justify-self:start;margin-top:14px;width:120px;height:96px}.reward-coin-stack span{width:58px;height:58px}.reward-coin-stack span:before{font-size:17px}.kol-guide-card{grid-template-columns:82px 1fr}.kol-avatar{width:82px;height:82px;border-radius:24px}.reward-card.reward-hg_points:after{right:34px;bottom:32px;width:78px;height:78px}}
+
+/* v8.13 events talks + independent rewards section */
+.rewards-section{background:linear-gradient(180deg,#fff 0%,#fffaf0 52%,#f5fbf8 100%);}
+.rewards-section .section-heading{margin-bottom:30px;}
+.rewards-section .reward-grid{margin:0;}
+.health-talks-block{margin-top:34px;border-radius:32px;background:linear-gradient(135deg,#f4fbf8 0%,#fffaf0 100%);border:1px solid rgba(120,200,160,.22);box-shadow:0 18px 48px rgba(70,116,98,.10);padding:30px;}
+.health-talks-heading{text-align:center;max-width:760px;margin:0 auto 24px;}
+.health-talks-heading h3{font-size:clamp(28px,3.6vw,42px);line-height:1.2;margin:4px 0 10px;color:#275946;}
+.health-talks-heading p{color:#66736f;line-height:1.8;font-size:16px;margin:0;}
+.health-talks-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+.health-talk-card{position:relative;overflow:hidden;border-radius:26px;background:rgba(255,255,255,.92);border:1px solid rgba(120,200,160,.22);box-shadow:0 14px 38px rgba(70,116,98,.10);padding:24px;}
+.health-talk-card:before{content:'';position:absolute;right:-52px;top:-56px;width:150px;height:150px;border-radius:50%;background:rgba(246,215,122,.28);}
+.health-talk-date{position:relative;z-index:1;display:grid;gap:8px;margin-bottom:14px;}
+.health-talk-date span{display:inline-flex;width:max-content;border-radius:999px;padding:7px 13px;background:#effaf4;color:#275946;font-size:13px;font-weight:900;}
+.health-talk-date strong{font-size:22px;line-height:1.35;color:#275946;}
+.health-talk-meta{position:relative;z-index:1;display:grid;gap:6px;margin-bottom:18px;color:#5d716c;font-size:14px;font-weight:800;}
+.health-talk-speakers{position:relative;z-index:1;display:grid;gap:12px;}
+.health-talk-speaker{border-radius:18px;background:#fff;border:1px solid rgba(120,200,160,.16);padding:14px 16px;}
+.health-talk-speaker strong{display:block;color:#275946;font-size:17px;margin-bottom:5px;}
+.health-talk-speaker p{margin:0;color:#66736f;line-height:1.55;font-weight:800;}
+@media (max-width:980px){
+  .health-talks-grid{grid-template-columns:1fr;}
+}
+@media (max-width:767px){
+  .rewards-section .section-heading{text-align:left;}
+  .health-talks-block{padding:22px;border-radius:26px;margin-top:24px;}
+  .health-talks-heading{text-align:left;}
+  .health-talk-card{padding:20px;border-radius:22px;}
+  .health-talk-date strong{font-size:20px;}
+}
+
+/* v8.14 GO HEALTH logo header */
+.brand-logo{height:42px;max-width:190px;}
+.hero-content .hero-kicker{margin-top:0;}
+@media (max-width:767px){
+  .brand-logo{height:34px;max-width:150px;}
+}
+
+/* v8.15 compact desktop hero fit */
+@media (min-width:768px) and (max-width:1180px){
+  .hero{
+    min-height:640px;
+  }
+  .hero-bg img{
+    object-position:56% center;
+  }
+  .hero-overlay{
+    background:linear-gradient(90deg,rgba(250,251,247,.98) 0%,rgba(250,251,247,.94) 34%,rgba(250,251,247,.34) 64%,rgba(250,251,247,0) 100%);
+  }
+  .hero-content{
+    max-width:520px;
+    padding:96px 0 48px clamp(36px,6vw,78px);
+  }
+  .hero h1{
+    font-size:clamp(44px,5vw,58px);
+    line-height:1.12;
+    margin-bottom:16px;
+  }
+  .hero-copy{
+    max-width:440px;
+    font-size:19px;
+    line-height:1.7;
+    margin-bottom:22px;
+  }
+  .hero-qr{
+    gap:14px;
+    padding:12px 18px 12px 12px;
+    border-radius:20px;
+  }
+  .hero-qr img{
+    width:136px;
+    height:136px;
+    border-radius:14px;
+  }
+}
+
+/* v8.16 compact desktop: keep QR visible but reduce hero pressure */
+@media (min-width:768px) and (max-width:1180px){
+  .hero-actions .hero-mobile-only{
+    display:none;
+  }
+  .hero-qr{
+    display:flex!important;
+    gap:10px;
+    padding:10px 14px 10px 10px;
+    border-radius:18px;
+    margin-top:4px;
+    transform:scale(.86);
+    transform-origin:left top;
+  }
+  .hero-qr img{
+    width:112px;
+    height:112px;
+    border-radius:12px;
+    padding:6px;
+  }
+  .hero-qr strong{
+    font-size:16px;
+  }
+  .hero-qr span{
+    font-size:13px;
+  }
+}
 
 
 /* v8.2 GO HEALTH hero micro-motion icons */
@@ -1843,6 +1947,201 @@ img{max-width:100%;display:block}
     .campaign-dynamic-visual .campaign-memory-group{
       transform:translateX(-50%) scale(1.04) !important;
     }
+  }
+}
+
+/* v20260706 DM structure: getting started section */
+.getting-started-section{
+  background:linear-gradient(180deg,#fff 0%,#f3fbf6 100%);
+}
+.getting-started-section .section-heading{
+  max-width:780px;
+}
+.getting-started-section .section-heading p[data-field="body"]{
+  max-width:760px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.getting-started-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+  max-width:1040px;
+  margin:0 auto;
+}
+.getting-step-card{
+  position:relative;
+  overflow:hidden;
+  min-height:230px;
+  border-radius:26px;
+  padding:30px 26px;
+  background:rgba(255,255,255,.92);
+  border:1px solid rgba(120,200,160,.22);
+  box-shadow:0 16px 42px rgba(70,116,98,.10);
+}
+.getting-step-card:before{
+  content:'';
+  position:absolute;
+  width:150px;
+  height:150px;
+  border-radius:50%;
+  right:-54px;
+  top:-54px;
+  background:rgba(246,215,122,.32);
+}
+.getting-step-card span{
+  position:relative;
+  z-index:1;
+  display:grid;
+  place-items:center;
+  width:46px;
+  height:46px;
+  border-radius:16px;
+  margin-bottom:18px;
+  color:var(--green-dark);
+  background:#effaf4;
+  font-weight:900;
+  font-size:18px;
+}
+.getting-step-card h3{
+  position:relative;
+  z-index:1;
+  margin:0 0 10px;
+  color:#275946;
+  font-size:22px;
+  line-height:1.35;
+}
+.getting-step-card p{
+  position:relative;
+  z-index:1;
+  margin:0;
+  color:#66736f;
+  font-weight:600;
+}
+.getting-started-action{
+  display:flex;
+  justify-content:center;
+  margin-top:30px;
+}
+@media (max-width:980px){
+  .getting-started-grid{
+    grid-template-columns:1fr;
+    max-width:620px;
+  }
+  .getting-step-card{
+    min-height:auto;
+  }
+}
+@media (max-width:767px){
+  .getting-started-section .section-heading{
+    text-align:center;
+  }
+  .getting-started-action .btn{
+    width:100%;
+  }
+}
+
+/* v20260706 hero + feature icon refinement
+   - Compact desktop keeps the full hero artwork visible.
+   - Feature icons use one consistent line-icon system.
+*/
+.feature-icon{
+  position:relative;
+  overflow:hidden;
+  color:var(--green-dark);
+  background:linear-gradient(135deg,#eaf8f2,#fff9e7);
+}
+.feature-icon:before{
+  content:'';
+  position:absolute;
+  inset:auto -14px -18px auto;
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  background:rgba(167,216,240,.45);
+}
+.feature-icon svg{
+  position:relative;
+  z-index:1;
+  width:34px;
+  height:34px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:4;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.feature-icon-brain_game{
+  background:linear-gradient(135deg,#e9f8f3,#fffdf5);
+}
+.feature-icon-daily_task{
+  background:linear-gradient(135deg,#fff7df,#eefaf4);
+  color:#2f7e62;
+}
+.feature-icon-family_companion{
+  background:linear-gradient(135deg,#eef7ff,#fff7df);
+  color:#326f63;
+}
+
+@media (min-width:768px) and (max-width:1440px){
+  .hero{
+    min-height:min(720px,100vh);
+    background:
+      linear-gradient(90deg,#fbfcf8 0%,#fbfcf8 36%,#eef8f4 64%,#fdf8ef 100%);
+  }
+  .hero-bg{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    background:
+      radial-gradient(circle at 78% 20%,rgba(246,215,122,.28),transparent 28%),
+      radial-gradient(circle at 70% 78%,rgba(120,200,160,.18),transparent 34%);
+  }
+  .hero-bg img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    object-position:right center;
+  }
+  .hero-overlay{
+    background:linear-gradient(90deg,rgba(250,251,247,.99) 0%,rgba(250,251,247,.96) 31%,rgba(250,251,247,.58) 50%,rgba(250,251,247,.16) 68%,rgba(250,251,247,0) 100%);
+  }
+  .hero-content{
+    max-width:clamp(430px,43vw,570px);
+    padding:clamp(92px,9vw,126px) 0 44px clamp(28px,6vw,92px);
+  }
+  .hero h1{
+    font-size:clamp(40px,4.65vw,64px);
+  }
+  .hero-copy{
+    max-width:500px;
+    font-size:clamp(17px,1.45vw,21px);
+  }
+  .hero-qr{
+    max-width:min(390px,42vw);
+  }
+}
+
+@media (min-width:768px) and (max-width:1180px){
+  .hero{
+    min-height:min(650px,100vh);
+  }
+  .hero-bg img{
+    object-fit:contain!important;
+    object-position:right center!important;
+  }
+  .hero-content{
+    max-width:480px;
+    padding:92px 0 42px clamp(28px,5vw,62px);
+  }
+  .hero h1{
+    font-size:clamp(38px,4.7vw,52px);
+    max-width:460px;
+  }
+  .hero-copy{
+    max-width:430px;
+    font-size:18px;
+    line-height:1.65;
   }
 }
 

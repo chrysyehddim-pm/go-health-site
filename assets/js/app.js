@@ -1,8 +1,9 @@
-const CONTENT_URL = './content.json?v=20260610v8_7';
+const PUBLISHED_CONTENT_URL = 'https://script.google.com/macros/s/AKfycbzqmhPyKiuj9AOGgR5x2MfVY3N81Rndd4aVejECZgdH0l9G2MMSn5zphEMOvwOn6q3v4A/exec';
+const LOCAL_CONTENT_URL = './content.json?v=20260706heroicons1';
 
 const fallbackContent = {
   global: {
-    goHealthUrl: 'https://www.hgs.tw/fp/?t=00M8',
+    goHealthUrl: 'https://www.hgs.tw/fp/?t=00MF',
     customerServiceUrl: 'https://www.happygocard.com.tw/official/serviceMail.do',
     logos: {
       happyGo: 'assets/images/logo-happygo.png',
@@ -18,6 +19,81 @@ const fallbackContent = {
   campaign_steps: [],
   kol_profiles: []
 };
+
+function resolveImagePath(value, subfolder = '') {
+  const path = String(value || '').trim();
+  if (!path || /^(?:https?:|data:|\/|assets\/)/i.test(path)) return path;
+  return `assets/images/${subfolder}${path}`;
+}
+
+function normalizePublishedContent(content = {}) {
+  return {
+    ...content,
+    sections: (content.sections || []).map(item => ({
+      ...item,
+      desktop_image: resolveImagePath(item.desktop_image),
+      mobile_image: resolveImagePath(item.mobile_image)
+    })),
+    features: (content.features || []).map(item => ({
+      ...item,
+      icon: resolveImagePath(item.icon, 'icons/')
+    })),
+    events: (content.events || []).map(item => ({
+      ...item,
+      event_type: item.event_type === '社群活動'
+        ? 'social'
+        : (item.event_type === '實體活動' ? 'offline' : item.event_type)
+    })),
+    campaign_steps: (content.campaign_steps || []).map(item => ({
+      ...item,
+      description: item.description || item.body || '',
+      meta: item.meta || item.subtitle || '',
+      icon: resolveImagePath(item.icon, 'campaign/')
+    })),
+    kol_profiles: (content.kol_profiles || []).map(item => ({
+      ...item,
+      link_text: item.link_text || item.cta_text || '',
+      link_url: item.link_url || item.cta_url || '',
+      image: resolveImagePath(item.image)
+    }))
+  };
+}
+
+function mergePublishedContent(localContent, publishedEnvelope) {
+  const local = localContent || fallbackContent;
+  const published = normalizePublishedContent(publishedEnvelope.content || {});
+  const settings = published.meta || {};
+
+  return {
+    ...local,
+    ...published,
+    meta: {
+      ...(local.meta || {}),
+      ...settings,
+      cmsVersion: publishedEnvelope.version || '',
+      publishedAt: publishedEnvelope.publishedAt || ''
+    },
+    global: {
+      ...(local.global || fallbackContent.global),
+      goHealthUrl: settings.service_url || local.global?.goHealthUrl || fallbackContent.global.goHealthUrl,
+      customerServiceUrl: settings.customer_service_url || local.global?.customerServiceUrl || fallbackContent.global.customerServiceUrl,
+      logos: local.global?.logos || fallbackContent.global.logos
+    },
+    rewards: Array.isArray(published.rewards) ? published.rewards : (local.rewards || [])
+  };
+}
+
+async function fetchJson(url, timeoutMs) {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+    if (!response.ok) throw new Error(`Cannot load ${url}: ${response.status}`);
+    return await response.json();
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
 
 function findSection(content, id) {
   return (content.sections || []).find(section => section.section_id === id && section.enabled !== false && section.status !== 'hidden');
@@ -132,11 +208,39 @@ function renderHero(content) {
 function renderFeatures(content) {
   const grid = document.querySelector('#featureGrid');
   if (!grid) return;
-  const icons = { brain_game: '🧠', daily_task: '✅', family_companion: '💛', health_content: '📖' };
+  const icons = {
+    brain_game: `
+      <svg viewBox="0 0 64 64" role="img" aria-label="個人化">
+        <path d="M24 29a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"></path>
+        <path d="M9 51c2.8-9.5 8.1-14.3 15-14.3s12.2 4.8 15 14.3"></path>
+        <path d="m46 12 2.5 6.4 6.5 2.4-6.5 2.4L46 30l-2.5-6.8-6.5-2.4 6.5-2.4L46 12Z"></path>
+      </svg>
+    `,
+    daily_task: `
+      <svg viewBox="0 0 64 64" role="img" aria-label="遊戲化">
+        <path d="M19 24h26c6.1 0 11 5.1 11 11.4v5.2c0 5.2-3.8 9.4-8.4 9.4-3.2 0-5.5-1.8-7.4-4.4H23.8c-1.9 2.6-4.2 4.4-7.4 4.4C11.8 50 8 45.8 8 40.6v-5.2C8 29.1 12.9 24 19 24Z"></path>
+        <path d="M21 34v8M17 38h8M42 36h.1M49 41h.1M30 45h4"></path>
+      </svg>
+    `,
+    family_companion: `
+      <svg viewBox="0 0 64 64" role="img" aria-label="家庭化">
+        <path d="M32 30a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path>
+        <path d="M18 52c2.4-8.4 7.2-12.7 14-12.7S43.6 43.6 46 52"></path>
+        <path d="M16 34a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM48 34a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"></path>
+        <path d="M6 51c1.7-6.2 5.1-9.4 10-9.4 2.4 0 4.5.8 6.1 2.5M58 51c-1.7-6.2-5.1-9.4-10-9.4-2.4 0-4.5.8-6.1 2.5"></path>
+      </svg>
+    `,
+    health_content: `
+      <svg viewBox="0 0 64 64" role="img" aria-label="健康知識">
+        <path d="M16 12h24a8 8 0 0 1 8 8v32H20a8 8 0 0 1-8-8V16a4 4 0 0 1 4-4Z"></path>
+        <path d="M20 44h28M24 24h16M24 32h12"></path>
+      </svg>
+    `
+  };
   grid.innerHTML = visibleItems(content.features)
     .map(item => `
       <article class="feature-card">
-        <div class="feature-icon" aria-hidden="true">${icons[item.feature_id] || '🌿'}</div>
+        <div class="feature-icon feature-icon-${escapeHtml(item.feature_id || 'item')}" aria-hidden="true">${icons[item.feature_id] || icons.health_content}</div>
         <h3>${escapeHtml(item.title || '')}</h3>
         <strong>${escapeHtml(item.subtitle || '')}</strong>
         <p>${escapeHtml(item.body || '')}</p>
@@ -157,6 +261,89 @@ function renderRewards(content) {
         <p>${escapeHtml(item.body || '')}</p>
       </div>
       ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title || '活動獎項')}" loading="lazy">` : `<div class="reward-coin-stack" aria-hidden="true"><span></span><span></span><span></span></div>`}
+    </article>
+  `).join('');
+}
+
+function stripTalkDetails(description = '') {
+  return String(description)
+    .replace(/\n?\s*\d{1,2}\/\d{1,2}\s*講座主題[:：][\s\S]*$/g, '')
+    .trim();
+}
+
+function talkThemeForDate(date = '') {
+  if (date.includes('7/13')) return '預防失智症與血管健康';
+  if (date.includes('7/14')) return '新藥趨勢與睡眠腦保健';
+  return '腦健康講座';
+}
+
+function extractTalkGroups(content) {
+  const groups = [];
+  visibleItems(content.events, item => item.event_type !== 'social').forEach(item => {
+    const description = String(item.description || '');
+    const pattern = /(\d{1,2}\/\d{1,2})\s*講座主題[:：]\s*([\s\S]*?)(?=(?:\n|\s)*\d{1,2}\/\d{1,2}\s*講座主題[:：]|$)/g;
+    let match;
+    while ((match = pattern.exec(description)) !== null) {
+      const date = match[1];
+      const speakers = match[2]
+        .split(/[；;]/)
+        .map(value => value.trim())
+        .filter(Boolean)
+        .map(value => {
+          const cleaned = value
+            .replace(/[\s。．.]+$/g, '')
+            .trim();
+          const quoted = cleaned.match(/^(.+?)[「『“"](.+?)[」』”"]$/);
+          if (quoted) return { name: quoted[1].trim(), topic: quoted[2].trim() };
+          const separated = cleaned.match(/^(.+?)[｜|](.+)$/);
+          if (separated) return { name: separated[1].trim(), topic: separated[2].trim() };
+          return { name: '', topic: cleaned };
+        });
+
+      if (speakers.length) {
+        groups.push({
+          date,
+          theme: talkThemeForDate(date),
+          time: item.time || '',
+          location: item.location || '',
+          speakers
+        });
+      }
+    }
+  });
+  return groups;
+}
+
+function renderHealthTalks(content) {
+  const block = document.querySelector('#healthTalks');
+  const grid = document.querySelector('#healthTalksGrid');
+  if (!block || !grid) return;
+
+  const groups = extractTalkGroups(content);
+  block.hidden = groups.length === 0;
+  if (!groups.length) {
+    grid.innerHTML = '';
+    return;
+  }
+
+  grid.innerHTML = groups.map(group => `
+    <article class="health-talk-card">
+      <div class="health-talk-date">
+        <span>${escapeHtml(group.date)}</span>
+        <strong>${escapeHtml(group.theme)}</strong>
+      </div>
+      <div class="health-talk-meta">
+        ${group.time ? `<span>時間：${escapeHtml(group.time)}</span>` : ''}
+        ${group.location ? `<span>地點：${escapeHtml(group.location.split('｜')[0])}</span>` : ''}
+      </div>
+      <div class="health-talk-speakers">
+        ${group.speakers.map(speaker => `
+          <div class="health-talk-speaker">
+            ${speaker.name ? `<strong>${escapeHtml(speaker.name)}</strong>` : ''}
+            <p>${escapeHtml(speaker.topic || '')}</p>
+          </div>
+        `).join('')}
+      </div>
     </article>
   `).join('');
 }
@@ -238,7 +425,7 @@ function renderEvents(content) {
             <span>地點：${textWithBreaks(item.location || 'TBD')}</span>
             ${addressMarkup}
           </div>
-          <p>${escapeHtml(item.description || '')}</p>
+          <p>${escapeHtml(stripTalkDetails(item.description || ''))}</p>
           ${hasCta ? `<a class="text-link" href="${escapeHtml(safeUrl(item.cta_url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.cta_text)}</a>` : ''}
         </article>
       `;
@@ -272,28 +459,34 @@ function renderFooter(content) {
 
 function syncContentVisibility(content) {
   const featuresVisible = sectionIsVisible(content, 'features') && visibleItems(content.features).length > 0;
+  const gettingStartedVisible = sectionIsVisible(content, 'getting_started');
   const campaignVisible = sectionIsVisible(content, 'social_campaign');
   const campaignProgramVisible = campaignVisible && visibleItems(content.campaign_steps).length > 0;
   const kolsVisible = campaignVisible && visibleItems(content.kol_profiles).length > 0;
   const eventsVisible = sectionIsVisible(content, 'offline_event') && visibleItems(content.events, item => item.event_type !== 'social').length > 0;
+  const rewardsVisible = visibleItems(content.rewards).length > 0;
   const noticeVisible = sectionIsVisible(content, 'notice') && visibleItems(content.notices).length > 0;
 
   setElementVisible('#features', featuresVisible);
+  setElementVisible('#getting_started', gettingStartedVisible);
   setElementVisible('#campaign', campaignVisible);
   setElementVisible('.campaign-trilogy-block', campaignProgramVisible);
   setElementVisible('#kolGuides', kolsVisible);
   setElementVisible('#events', eventsVisible);
+  setElementVisible('#rewards', rewardsVisible);
   setElementVisible('#notice', noticeVisible);
 
   setNavVisible('#features', featuresVisible);
+  setNavVisible('#getting_started', gettingStartedVisible);
   setNavVisible('#campaign', campaignVisible);
   setNavVisible('#kolGuides', kolsVisible);
   setNavVisible('#events', eventsVisible);
+  setNavVisible('#rewards', rewardsVisible);
   setNavVisible('#notice', noticeVisible);
 }
 
 function setupMotionEffects() {
-  const targets = document.querySelectorAll('.hero-content, .section-copy, .section-heading, .intro-visual, .campaign-master-heading, .campaign-layered-visual, .campaign-hero-copy, .reward-card, .trilogy-card, .kol-guides-heading, .kol-guide-card, .feature-card, .event-card, .partner-strip, .notice-item');
+  const targets = document.querySelectorAll('.hero-content, .section-copy, .section-heading, .intro-visual, .getting-step-card, .campaign-master-heading, .campaign-layered-visual, .campaign-hero-copy, .reward-card, .trilogy-card, .kol-guides-heading, .kol-guide-card, .feature-card, .event-card, .health-talk-card, .partner-strip, .notice-item');
   targets.forEach((el, index) => {
     el.classList.add('reveal-init');
     el.style.setProperty('--reveal-delay', `${Math.min(index % 5, 4) * 80}ms`);
@@ -318,13 +511,14 @@ function setupMotionEffects() {
 
 function renderAll(content) {
   syncContentVisibility(content);
-  ['product_intro', 'features', 'social_campaign', 'offline_event', 'notice', 'footer'].forEach(id => renderSectionText(content, id));
+  ['product_intro', 'features', 'getting_started', 'social_campaign', 'offline_event', 'rewards', 'notice', 'footer'].forEach(id => renderSectionText(content, id));
   renderHero(content);
   renderFeatures(content);
   renderRewards(content);
   renderCampaignTrilogy(content);
   renderKols(content);
   renderEvents(content);
+  renderHealthTalks(content);
   renderNotices(content);
   renderFooter(content);
   setupMotionEffects();
@@ -362,14 +556,26 @@ function setupNavControls() {
 }
 
 async function init() {
+  let localContent = fallbackContent;
   try {
-    const res = await fetch(CONTENT_URL, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`Cannot load content.json: ${res.status}`);
-    const content = await res.json();
-    renderAll(content);
+    localContent = await fetchJson(LOCAL_CONTENT_URL, 2500);
   } catch (error) {
-    console.warn(error);
-    renderAll(fallbackContent);
+    console.warn('Local CMS fallback unavailable.', error);
+  }
+
+  document.documentElement.dataset.contentSource = 'local';
+  renderAll(localContent);
+
+  try {
+    const publishedResult = await fetchJson(PUBLISHED_CONTENT_URL, 8000);
+    if (publishedResult?.ok === true && publishedResult.content) {
+      document.documentElement.dataset.contentSource = `published:${publishedResult.version || 'unknown'}`;
+      renderAll(mergePublishedContent(localContent, publishedResult));
+      return;
+    }
+    console.warn('Published CMS API has no usable version; keeping local content.', publishedResult);
+  } catch (error) {
+    console.warn('Published CMS API unavailable; keeping local content.', error);
   }
 }
 
